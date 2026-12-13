@@ -1,1 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Report a Problem | Orbit Net</title>
+<meta name="description" content="Report a bug or problem in StudyMate or any Orbit Net app.">
+<link rel="canonical" href="https://orbitnet51.github.io/feedback/">
+<style>
+  :root { --green:#1B5E45; --cream:#F7F4EC; --text:#1B1B1B; --muted:#666; --border:#E2DCCD; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--cream); color:var(--text); }
+  main { max-width: 560px; margin: 0 auto; padding: 24px 18px 48px; }
+  h1 { color: var(--green); font-size: 26px; margin: 8px 0 6px; }
+  .lead { color: var(--muted); line-height: 1.5; margin: 0 0 20px; }
+  .card { background:#fff; border:1px solid var(--border); border-radius:16px; padding:20px; }
+  label { display:block; font-weight:600; margin: 16px 0 6px; }
+  label span { font-weight:400; color:var(--muted); }
+  input, select, textarea { width:100%; padding:12px; font-size:16px; border:1px solid var(--border); border-radius:12px; background:#fff; font-family:inherit; }
+  textarea { min-height: 110px; resize: vertical; }
+  .hint { font-size:13px; color:var(--muted); margin-top:6px; }
+  .buttons { display:grid; gap:10px; margin-top:22px; }
+  button { padding:14px; font-size:16px; font-weight:700; border-radius:12px; border:0; cursor:pointer; }
+  .whatsapp { background:#1B5E45; color:#fff; }
+  .email { background:#fff; color:var(--green); border:2px solid var(--green); }
+  .error { color:#B3261E; font-weight:600; margin-top:12px; display:none; }
+  .notice { background:#FFF4D6; border:1px solid #F0D58A; border-radius:12px; padding:12px; font-size:14px; margin-top:18px; line-height:1.5; }
+  footer { text-align:center; color:var(--muted); font-size:13px; margin-top:28px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Report a problem</h1>
+  <p class="lead">Found a bug? Tell us what happened. Your report goes straight to the StudyMate team on WhatsApp or email. Please don't include passwords.</p>
 
+  <form id="report" class="card" novalidate>
+    <label for="app">Which app?</label>
+    <select id="app" required>
+      <option value="StudyMate">StudyMate</option>
+      <option value="Other Orbit Net app">Other Orbit Net app</option>
+    </select>
+
+    <label for="type">What kind of problem?</label>
+    <select id="type" required>
+      <option value="">Choose one</option>
+      <option>App crashes or closes</option>
+      <option>Something doesn't work</option>
+      <option>Wrong answer or question</option>
+      <option>Can't sign in or sign up</option>
+      <option>Leaderboard or backup problem</option>
+      <option>Update problem</option>
+      <option>Other</option>
+    </select>
+
+    <label for="phone">Phone model <span>(optional)</span></label>
+    <input id="phone" type="text" placeholder="e.g. Tecno Spark 20">
+
+    <label for="version">App version <span>(optional)</span></label>
+    <input id="version" type="text" placeholder="e.g. 2027.1.0 (Settings or About screen)">
+
+    <label for="what">What happened?</label>
+    <textarea id="what" placeholder="Tell us what you tapped and what went wrong." required></textarea>
+
+    <label for="name">Your name or nickname <span>(optional)</span></label>
+    <input id="name" type="text" maxlength="40">
+
+    <p class="hint">Got a screenshot? Attach it to the WhatsApp or email message after it opens.</p>
+
+    <p id="error" class="error">Please choose the app and the problem type, and describe what happened.</p>
+
+    <div class="buttons">
+      <button type="button" class="whatsapp" id="sendWhatsapp">Send on WhatsApp</button>
+      <button type="button" class="email" id="sendEmail">Send by email</button>
+    </div>
+  </form>
+
+  <div class="notice">
+    Replies may take a little time. Conversations are kept for safety purposes.
+  </div>
+
+  <footer>A product of ORBIT NET</footer>
+</main>
+
+<script>
+  var WHATSAPP_NUMBER = "2348140951474";
+  var SUPPORT_EMAIL = "alexpromise792@gmail.com";
+
+  function value(id) { return document.getElementById(id).value.trim(); }
+
+  // Builds the report text. Shown in WhatsApp or email.
+  function buildReport() {
+    var lines = [
+      "BUG REPORT",
+      "App: " + value("app"),
+      "Problem: " + value("type"),
+      "Phone model: " + (value("phone") || "not given"),
+      "App version: " + (value("version") || "not given"),
+      "Name: " + (value("name") || "not given"),
+      "",
+      "What happened:",
+      value("what")
+    ];
+    return lines.join("\n");
+  }
+
+  // The report is only sent when the required fields are filled in.
+  function isValid() {
+    var ok = value("app") !== "" && value("type") !== "" && value("what") !== "";
+    document.getElementById("error").style.display = ok ? "none" : "block";
+    return ok;
+  }
+
+  document.getElementById("sendWhatsapp").addEventListener("click", function () {
+    if (!isValid()) return;
+    var url = "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(buildReport());
+    window.open(url, "_blank");
+  });
+
+  document.getElementById("sendEmail").addEventListener("click", function () {
+    if (!isValid()) return;
+    var subject = "Bug report: " + value("app") + " - " + value("type");
+    var url = "mailto:" + SUPPORT_EMAIL + "?subject=" + encodeURIComponent(subject)
+            + "&body=" + encodeURIComponent(buildReport());
+    window.location.href = url;
+  });
+</script>
+</body>
+</html>
